@@ -1,21 +1,21 @@
 // WARUNG SENJA: Tap Either Twin — hand-in program.
-// Copies game/ and screenshots/ to the output directory and writes
-// dossier.json with the kit's buildDossier library (vendor/makefun-game.ts).
-// Local run: mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// Copies game/ and screenshots/ into the output directory, then writes
+// dossier.json using buildDossier from the vendored kit library.
+// Local check:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, type DossierCaps } from './vendor/makefun-game.ts';
 
-const repoDir = dirname(fileURLToPath(import.meta.url));
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const here = dirname(fileURLToPath(import.meta.url));
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-mkdirSync(outputDir, { recursive: true });
-cpSync(join(repoDir, 'game'), join(outputDir, 'game'), { recursive: true });
+mkdirSync(outDir, { recursive: true });
+cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 
-const shotsDir = join(repoDir, 'screenshots');
-if (existsSync(shotsDir)) {
-  cpSync(shotsDir, join(outputDir, 'screenshots'), { recursive: true });
+const shots = join(here, 'screenshots');
+if (existsSync(shots)) {
+  cpSync(shots, join(outDir, 'screenshots'), { recursive: true });
 }
 
 const caps: DossierCaps = {
@@ -26,6 +26,6 @@ const caps: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 
-const dossier = buildDossier(outputDir, caps);
-writeFileSync(join(outputDir, 'dossier.json'), dossier);
+const dossier = buildDossier(outDir, caps);
+writeFileSync(join(outDir, 'dossier.json'), dossier);
 console.log(`Warung Senja dossier written: ${dossier.length} bytes`);
